@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suivi pédagogique</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.2/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --text: #374151;
+        --muted: #6b7280;
+        --border: #dbe3ee;
+        --accent: #2563eb;
+        --accent-soft: #eff6ff;
+        --success: #15803d;
+        --danger: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .title {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 700;
+        color: #111827;
+      }
+
+      .subtitle {
+        margin: 8px 0 0;
+        color: var(--muted);
+      }
+
+      .panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+      }
+
+      .panel + .panel {
+        margin-top: 24px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      form {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        font: inherit;
+      }
+
+      input,
+      select,
+      textarea {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        color: var(--text);
+        background: #fff;
+      }
+
+      textarea {
+        min-height: 120px;
+        resize: vertical;
+      }
+
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, opacity 0.2s ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+      }
+
+      .btn-primary:hover {
+        background: #1d4ed8;
+      }
+
+      .btn-secondary {
+        background: #f3f4f6;
+        color: #111827;
+      }
+
+      .btn-secondary:hover {
+        background: #e5e7eb;
+      }
+
+      .btn-small {
+        width: auto;
+        padding: 8px 12px;
+        font-size: 14px;
+      }
+
+      .status {
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      .status-success {
+        background: #f0fdf4;
+        color: var(--success);
+        border: 1px solid #bbf7d0;
+      }
+
+      .status-error {
+        background: #fef2f2;
+        color: var(--danger);
+        border: 1px solid #fecaca;
+      }
+
+      .user-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .user-name {
+        color: #111827;
+        font-weight: 600;
+      }
+
+      .hours-box {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 8px;
+        padding: 12px 14px;
+        font-weight: 600;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1100px;
+      }
+
+      th,
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+        font-size: 14px;
+      }
+
+      th {
+        background: #f8fafc;
+        color: #111827;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .validated {
+        color: var(--success);
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .charts {
+        display: grid;
+        gap: 24px;
+      }
+
+      .chart-box {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        min-height: 360px;
+      }
+
+      .chart-box h3 {
+        margin: 0 0 16px;
+        color: #111827;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      @media (max-width: 900px) {
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section id="loginView">
+        <div class="header">
+          <div>
+            <h1 class="title">Suivi pédagogique</h1>
+            <p class="subtitle">Connexion formateur ou directeur</p>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width: 520px;">
+          <form id="loginForm">
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+
+            <div>
+              <label for="password">Mot de passe</label>
+              <input id="password" name="password" type="password" required />
+            </div>
+
+            <button type="submit" class="btn-primary">Se connecter</button>
+          </form>
+
+          <div id="loginMessage" class="hidden" style="margin-top: 16px;"></div>
+        </div>
+      </section>
+
+      <section id="formateurView" class="hidden">
+        <div class="header">
+          <div>
+            <h2 class="title" style="font-size: 28px;">Saisie de séance</h2>
+            <p class="subtitle">Formulaire réservé au formateur connecté</p>
+          </div>
+
+          <div class="user-box">
+            <span id="formateurWelcome" class="user-name"></span>
+            <button id="logoutFormateur" type="button" class="btn-secondary btn-small">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <form id="seanceForm">
+            <div class="grid grid-2">
+              <div>
+                <label for="moduleId">Module</label>
+                <select id="moduleId" name="moduleId" required></select>
+              </div>
+
+              <div class="hours-box">
+                Heures calculées : <span id="heuresValue">0</span>
+              </div>
+            </div>
+
+            <div class="grid grid-3">
+              <div>
+                <label for="date">Date de la séance</label>
+                <input id="date" name="date" type="date" required />
+              </div>
+
+              <div>
+                <label for="heureDebut">Heure de début</label>
+                <input id="heureDebut" name="heureDebut" type="time" required />
+              </div>
+
+              <div>
+                <label for="heureFin">Heure de fin</label>
+                <input id="heureFin" name="heureFin" type="time" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="objectif">Objectif pédagogique</label>
+              <textarea id="objectif" name="objectif" required></textarea>
+            </div>
+
+            <div>
+              <label for="deroulement">Déroulement</label>
+              <textarea id="deroulement" name="deroulement" required></textarea>
+            </div>
+
+            <div>
+              <label for="observations">Observations</label>
+              <textarea id="observations" name="observations" required></textarea>
+            </div>
+
+            <div>
+              <label for="suite">Suite à donner</label>
+              <textarea id="suite" name="suite" required></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary">Enregistrer la séance</button>
+          </form>
+
+          <div id="seanceMessage" class="hidden" style="margin-top: 16px;"></div>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="hidden">
+        <div class="header">
+          <div>
+            <h2 class="title" style="font-size: 28px;">Tableau de bord directeur</h2>
+            <p class="subtitle">Suivi global des séances et de l'avancement pédagogique</p>
+          </div>
+
+          <div class="user-box">
+            <span id="directeurWelcome" class="user-name"></span>
+            <button id="logoutDirecteur" type="button" class="btn-secondary btn-small">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top: 0;">Toutes les séances</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Formateur</th>
+                  <th>Module</th>
+                  <th>Date</th>
+                  <th>Heure début</th>
+                  <th>Heure fin</th>
+                  <th>Heures</th>
+                  <th>Objectif</th>
+                  <th>Déroulement</th>
+                  <th>Observations</th>
+                  <th>Suite</th>
+                  <th>Validé</th>
+                </tr>
+              </thead>
+              <tbody id="seancesTableBody"></tbody>
+            </table>
+          </div>
+          <p id="seancesEmpty" class="empty hidden">Aucune séance disponible.</p>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top: 0;">Statistiques</h3>
+          <div class="charts">
+            <div class="chart-box">
+              <h3>Avancement des modules</h3>
+              <canvas id="modulesChart"></canvas>
+            </div>
+            <div class="chart-box">
+              <h3>Avancement par formateur</h3>
+              <canvas id="formateursChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const loginView = document.getElementById('loginView');
+      const formateurView = document.getElementById('formateurView');
+      const dashboardView = document.getElementById('dashboardView');
+      const loginForm = document.getElementById('loginForm');
+      const seanceForm = document.getElementById('seanceForm');
+      const loginMessage = document.getElementById('loginMessage');
+      const seanceMessage = document.getElementById('seanceMessage');
+      const moduleSelect = document.getElementById('moduleId');
+      const heuresValue = document.getElementById('heuresValue');
+      const seancesTableBody = document.getElementById('seancesTableBody');
+      const seancesEmpty = document.getElementById('seancesEmpty');
+      const formateurWelcome = document.getElementById('formateurWelcome');
+      const directeurWelcome = document.getElementById('directeurWelcome');
+
+      let modulesCache = [];
+      let modulesChart;
+      let formateursChart;
+
+      function getToken() {
+        return localStorage.getItem('token');
+      }
+
+      function getUser() {
+        const raw = localStorage.getItem('user');
+        return raw ? JSON.parse(raw) : null;
+      }
+
+      function setSession(token, user) {
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+      }
+
+      function clearSession() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+      }
+
+      function showMessage(element, text, type) {
+        element.textContent = text;
+        element.className = `status ${type === 'success' ? 'status-success' : 'status-error'}`;
+      }
+
+      function hideMessage(element) {
+        element.textContent = '';
+        element.className = 'hidden';
+      }
+
+      function showView(view) {
+        loginView.classList.add('hidden');
+        formateurView.classList.add('hidden');
+        dashboardView.classList.add('hidden');
+        view.classList.remove('hidden');
+      }
+
+      function calculerHeures(heureDebut, heureFin) {
+        if (!heureDebut || !heureFin) {
+          return 0;
+        }
+
+        const [debutHeure, debutMinute] = heureDebut.split(':').map(Number);
+        const [finHeure, finMinute] = heureFin.split(':').map(Number);
+        const debut = debutHeure * 60 + debutMinute;
+        const fin = finHeure * 60 + finMinute;
+
+        if (fin <= debut) {
+          return 0;
+        }
+
+        return Number(((fin - debut) / 60).toFixed(2));
+      }
+
+      async function apiFetch(url, options = {}) {
+        const token = getToken();
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        };
+
+        if (token) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+
+        const response = await fetch(url, { ...options, headers });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.message || 'Erreur serveur');
+        }
+
+        return data;
+      }
+
+      async function chargerModulesFormateur() {
+        modulesCache = await apiFetch('/api/modules');
+        moduleSelect.innerHTML = '';
+
+        if (modulesCache.length === 0) {
+          const option = document.createElement('option');
+          option.value = '';
+          option.textContent = 'Aucun module disponible';
+          moduleSelect.appendChild(option);
+          return;
+        }
+
+        const defaultOption = document.createElement('option');
+        defaultOption.value = '';
+        defaultOption.textContent = 'Sélectionner un module';
+        moduleSelect.appendChild(defaultOption);
+
+        modulesCache.forEach((moduleItem) => {
+          const option = document.createElement('option');
+          option.value = moduleItem._id;
+          option.textContent = `${moduleItem.nom} (${moduleItem.volumeHoraire} h)`;
+          moduleSelect.appendChild(option);
+        });
+      }
+
+      function renderSeances(seances) {
+        seancesTableBody.innerHTML = '';
+        seancesEmpty.classList.toggle('hidden', seances.length > 0);
+
+        seances.forEach((seance) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${seance.formateurNom}</td>
+            <td>${seance.moduleNom}</td>
+            <td>${seance.date}</td>
+            <td>${seance.heureDebut}</td>
+            <td>${seance.heureFin}</td>
+            <td>${seance.heures}</td>
+            <td>${seance.objectif}</td>
+            <td>${seance.deroulement}</td>
+            <td>${seance.observations}</td>
+            <td>${seance.suite}</td>
+            <td>
+              ${
+                seance.valideParDirecteur
+                  ? '<span class="validated">&#10003;</span>'
+                  : `<button type="button" class="btn-primary btn-small" data-id="${seance._id}">Valider</button>`
+              }
+            </td>
+          `;
+          seancesTableBody.appendChild(row);
+        });
+
+        Array.from(seancesTableBody.querySelectorAll('button[data-id]')).forEach((button) => {
+          button.addEventListener('click', async () => {
+            try {
+              await apiFetch(`/api/seances/${button.dataset.id}/valider`, { method: 'PATCH' });
+              await chargerDashboard();
+            } catch (error) {
+              alert(error.message);
+            }
+          });
+        });
+      }
+
+      function renderModulesChart(stats) {
+        const ctx = document.getElementById('modulesChart');
+
+        if (modulesChart) {
+          modulesChart.destroy();
+        }
+
+        modulesChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: stats.map((item) => item.nom),
+            datasets: [
+              {
+                label: 'Réalisé',
+                data: stats.map((item) => item.heuresRealisees),
+                backgroundColor: '#2563eb'
+              },
+              {
+                label: 'Prévu',
+                data: stats.map((item) => item.volumeHoraire),
+                backgroundColor: '#d1d5db'
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+      }
+
+      function renderFormateursChart(stats) {
+        const ctx = document.getElementById('formateursChart');
+
+        if (formateursChart) {
+          formateursChart.destroy();
+        }
+
+        formateursChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: stats.map((item) => item.formateurNom),
+            datasets: [
+              {
+                label: 'Heures réalisées',
+                data: stats.map((item) => item.heuresTotales),
+                backgroundColor: '#2563eb'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+      }
+
+      async function chargerDashboard() {
+        const [seances, modulesStats, formateursStats] = await Promise.all([
+          apiFetch('/api/seances'),
+          apiFetch('/api/stats/modules'),
+          apiFetch('/api/stats/formateurs')
+        ]);
+
+        renderSeances(seances);
+        renderModulesChart(modulesStats);
+        renderFormateursChart(formateursStats);
+      }
+
+      async function initSession() {
+        const token = getToken();
+        const user = getUser();
+
+        if (!token || !user) {
+          showView(loginView);
+          return;
+        }
+
+        if (user.role === 'formateur') {
+          formateurWelcome.textContent = `Bonjour ${user.nom}`;
+          showView(formateurView);
+          try {
+            await chargerModulesFormateur();
+          } catch (error) {
+            clearSession();
+            showView(loginView);
+            showMessage(loginMessage, error.message, 'error');
+          }
+          return;
+        }
+
+        if (user.role === 'directeur') {
+          directeurWelcome.textContent = `Bonjour ${user.nom}`;
+          showView(dashboardView);
+          try {
+            await chargerDashboard();
+          } catch (error) {
+            clearSession();
+            showView(loginView);
+            showMessage(loginMessage, error.message, 'error');
+          }
+          return;
+        }
+
+        clearSession();
+        showView(loginView);
+      }
+
+      loginForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        hideMessage(loginMessage);
+
+        try {
+          const formData = new FormData(loginForm);
+          const payload = {
+            email: formData.get('email'),
+            password: formData.get('password')
+          };
+
+          const data = await apiFetch('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+
+          setSession(data.token, data.user);
+          loginForm.reset();
+
+          if (data.user.role === 'formateur') {
+            formateurWelcome.textContent = `Bonjour ${data.user.nom}`;
+            showView(formateurView);
+            await chargerModulesFormateur();
+            return;
+          }
+
+          directeurWelcome.textContent = `Bonjour ${data.user.nom}`;
+          showView(dashboardView);
+          await chargerDashboard();
+        } catch (error) {
+          showMessage(loginMessage, error.message, 'error');
+        }
+      });
+
+      ['heureDebut', 'heureFin'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          const heures = calculerHeures(
+            document.getElementById('heureDebut').value,
+            document.getElementById('heureFin').value
+          );
+          heuresValue.textContent = heures;
+        });
+      });
+
+      seanceForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        hideMessage(seanceMessage);
+
+        try {
+          const heures = calculerHeures(
+            document.getElementById('heureDebut').value,
+            document.getElementById('heureFin').value
+          );
+
+          if (!heures) {
+            throw new Error("L'heure de fin doit être supérieure à l'heure de début.");
+          }
+
+          const formData = new FormData(seanceForm);
+          const selectedModule = modulesCache.find((item) => item._id === formData.get('moduleId'));
+
+          if (!selectedModule) {
+            throw new Error('Veuillez sélectionner un module valide.');
+          }
+
+          const payload = {
+            moduleId: selectedModule._id,
+            date: formData.get('date'),
+            heureDebut: formData.get('heureDebut'),
+            heureFin: formData.get('heureFin'),
+            objectif: formData.get('objectif'),
+            deroulement: formData.get('deroulement'),
+            observations: formData.get('observations'),
+            suite: formData.get('suite'),
+            heures
+          };
+
+          await apiFetch('/api/seances', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+
+          seanceForm.reset();
+          heuresValue.textContent = '0';
+          showMessage(seanceMessage, 'Séance enregistrée avec succès.', 'success');
+        } catch (error) {
+          showMessage(seanceMessage, error.message, 'error');
+        }
+      });
+
+      document.getElementById('logoutFormateur').addEventListener('click', () => {
+        clearSession();
+        hideMessage(seanceMessage);
+        showView(loginView);
+      });
+
+      document.getElementById('logoutDirecteur').addEventListener('click', () => {
+        clearSession();
+        showView(loginView);
+      });
+
+      initSession();
+    </script>
+  </body>
+</html>
